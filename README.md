@@ -62,6 +62,7 @@ Start with these foundational samples to understand the framework:
 ### Ray Tracing & Advanced Graphics
 | Sample | Description | Image | GLSL | Slang |
 |--------|-------------|-------|------|-------|
+| [oidn_denoiser](samples/oidn_denoiser) | Denoising a path traced Cornell box with Open Image Denoise on Vulkan (vk_oidn): color, albedo and normal guides | ![](samples/oidn_denoiser/docs/oidn_denoiser_th.jpg) | | ✅ |
 | [ray_query](samples/ray_query) | Inline raytracing in compute shaders | ![](samples/ray_query/docs/ray_query_th.jpg) | ✅ | ✅ |
 | [ray_query_position_fetch](samples/ray_query_position_fetch) | Using VK_KHR_ray_tracing_position_fetch in ray query | ![](samples/ray_query_position_fetch/docs/ray_query_pos_fetch_th.jpg) | ✅ | ✅ |
 | [ray_trace](samples/ray_trace) | Basic ray tracer; `VK_EXT_descriptor_heap` on a ray-tracing pipeline | ![](samples/ray_trace/docs/raytrace_th.jpg) | ❌ | ✅ |
