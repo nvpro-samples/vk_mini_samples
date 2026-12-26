@@ -19,6 +19,7 @@
 
 #define _USE_MATH_DEFINES
 #include <array>
+#include <volk.h>
 #include <map>
 #include <cmath>
 #include <glm/glm.hpp>

@@ -4,6 +4,23 @@ project(${PROJECT_NAME})
 message(STATUS "Processing: ${PROJECT_NAME}")
 
 #------------------------------------------------------------------------------------------------------------------------------
+# Features of the sample. Each one is a define with the same name (0 or 1) in the C++ and Slang code: disable them to see the
+# minimum that an application needs.
+set(OIDN_SAMPLE_FEATURES USE_TEMPORAL USE_ANIMATION USE_QUALITY_TOOLS)
+option(OIDN_SAMPLE_USE_TEMPORAL "oidn_denoiser: temporal filter with upscaling (jitter, motion, depth, roughness, specular albedo)" ON)
+option(OIDN_SAMPLE_USE_ANIMATION "oidn_denoiser: rotating cube and moving camera" ON)
+option(OIDN_SAMPLE_USE_QUALITY_TOOLS "oidn_denoiser: reference image, PSNR, comparison of all filters" ON)
+set(OIDN_SAMPLE_DEFINITIONS)
+foreach(feature ${OIDN_SAMPLE_FEATURES})
+  if(OIDN_SAMPLE_${feature})
+    list(APPEND OIDN_SAMPLE_DEFINITIONS "${feature}=1")
+  else()
+    list(APPEND OIDN_SAMPLE_DEFINITIONS "${feature}=0")
+  endif()
+endforeach()
+message(STATUS "Features: ${OIDN_SAMPLE_DEFINITIONS}")
+
+#------------------------------------------------------------------------------------------------------------------------------
 # vk_oidn: Open Image Denoise on Vulkan (https://github.com/nvpro-samples/vk_oidn)
 # Two ways to get the same release:
 #   - Prebuilt SDK package (default): header and static libraries with the compiled Slang kernels
@@ -12,7 +29,7 @@ message(STATUS "Processing: ${PROJECT_NAME}")
 #     to read, modify or debug them. Requires Python 3 and slangc (Vulkan SDK). A local checkout can
 #     be used with -DFETCHCONTENT_SOURCE_DIR_VK_OIDN=<path to vk_oidn>.
 # Both provide the vk_oidn::vk_oidn target.
-set(VK_OIDN_VERSION 0.2.0)
+set(VK_OIDN_VERSION 0.3.0)
 option(VK_OIDN_FROM_SOURCE "Build vk_oidn from its sources instead of using the prebuilt SDK package" OFF)
 include(FetchContent)
 if(VK_OIDN_FROM_SOURCE)
@@ -28,10 +45,10 @@ else()
   # SHA-256 of the release packages (SHA256SUMS.txt of the release)
   if(WIN32)
     set(VK_OIDN_PACKAGE vk_oidn-${VK_OIDN_VERSION}-windows-x64.zip)
-    set(VK_OIDN_PACKAGE_SHA256 5077a0fce672f0e4933b5bf2241a4e31192401c996a9a803f3b012a75836f0c7)
+    set(VK_OIDN_PACKAGE_SHA256 bb8bd6a729ba4e4e2095cd392024e5daee6bde1803bdf16278bd7b6c92155202)
   elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64")
     set(VK_OIDN_PACKAGE vk_oidn-${VK_OIDN_VERSION}-linux-x64.tar.gz)
-    set(VK_OIDN_PACKAGE_SHA256 e16453a334b904a1483910d51769d7ae4d9de6066148ce606f7aa858327e7c44)
+    set(VK_OIDN_PACKAGE_SHA256 59a868ba334572edd7208dc62ddd5c8375ec2cd0e2a2e4d3d166c81ce169e7e7)
   else()
     message(FATAL_ERROR "No prebuilt vk_oidn package for this platform: configure with -DVK_OIDN_FROM_SOURCE=ON")
   endif()
@@ -63,6 +80,7 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
 )
 
 add_project_definitions(${PROJECT_NAME})
+target_compile_definitions(${PROJECT_NAME} PRIVATE ${OIDN_SAMPLE_DEFINITIONS})
 
 # Include directory for generated files
 target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_BINARY_DIR})
@@ -83,12 +101,17 @@ set(SHADER_CAPABILITIES
   spvGroupNonUniformArithmetic
 )
 
+set(SHADER_FLAGS "-I${NVSHADERS_DIR}" "-I${COMMON_DIR}")
+foreach(definition ${OIDN_SAMPLE_DEFINITIONS})
+  list(APPEND SHADER_FLAGS "-D${definition}")
+endforeach()
+
 compile_slang(
     "${SHADER_SLANG_FILES}"
     "${SHADER_OUTPUT_DIR}"
     HEADERS_VAR GENERATED_SHADER_SLANG_HEADERS
     CAPABILITIES ${SHADER_CAPABILITIES}
-    EXTRA_FLAGS "-I${NVSHADERS_DIR};-I${COMMON_DIR}"
+    EXTRA_FLAGS "${SHADER_FLAGS}"
 )
 
 # Add shader files to the project

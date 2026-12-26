@@ -20,13 +20,26 @@
 #ifndef BINDINGS_H
 #define BINDINGS_H
 
+// Path tracer (oidn_denoiser.slang)
 #define B_tlas 0
-#define B_colorImage 1     // accumulated noisy radiance (denoiser input)
-#define B_albedoImage 2    // accumulated albedo (denoiser guide)
-#define B_normalImage 3    // accumulated normal (denoiser guide)
-#define B_albedoDisplay 4  // albedo for display (thumbnail)
-#define B_normalDisplay 5  // normal for display (thumbnail)
-#define B_cameraInfo 6
-#define B_sceneDesc 7
+#define B_frameInfo 1
+#define B_sceneDesc 2
+#define B_colorImage 3   // noisy radiance, alpha: coverage
+#define B_albedoImage 4  // guide: (diffuse) albedo
+#define B_normalImage 5  // guide: normal, alpha: roughness
+// Guides of the temporal filter
+#define B_specularAlbedoImage 6
+#define B_depthImage 7
+#define B_motionImage 8
+
+// Display of the guides (visualize.slang)
+#define B_visualizeInput 0
+#define B_visualizeOutput 1
+
+// Comparison with the reference (quality.slang)
+#define B_qualityImage 0
+#define B_qualityReference 1
+#define B_qualityError 2
+#define B_qualityRowSums 3
 
 #endif  // !BINDINGS_H

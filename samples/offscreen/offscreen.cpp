@@ -30,6 +30,7 @@
 #pragma warning(disable : 4996)  // sprintf warning
 #define VMA_IMPLEMENTATION
 #include <glm/glm.hpp>
+#include <volk.h>
 #include <stb/stb_image_write.h>
 #include <vulkan/vulkan_core.h>
 

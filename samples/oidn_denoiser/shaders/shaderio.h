@@ -26,6 +26,13 @@
 
 NAMESPACE_SHADERIO_BEGIN()
 
+// Bits of FrameInfo::flags
+#define FLAG_TEMPORAL 1   // render for the temporal filter: one jitter for the whole image, no accumulation, all guides
+#define FLAG_REFERENCE 2  // render the converged reference: only the color, always accumulated
+#define FLAG_HARDWARE_DEPTH 4     // write the depth like a depth buffer, instead of the distance to the camera plane
+#define FLAG_REVERSED_DEPTH 8     // reverse-Z: 1 at the near plane
+#define FLAG_NO_OBJECT_MOTION 16  // to see the effect of this mistake: motion of the camera only
+
 // Rectangular area light: corner + s * edgeU + t * edgeV, s and t in [0, 1].
 // It emits on the side of cross(edgeU, edgeV).
 struct Light
@@ -40,28 +47,39 @@ struct Light
   float  _pad3;
 };
 
-struct PushConstant
-{
-  int   frame;            // accumulation frame index (0 = restart)
-  int   maxDepth;         // maximum path length
-  int   samplesPerPixel;  // samples per pixel and per frame
-  float fireflyClamp;     // maximum luminance of a sample
-  Light light;
-};
-
-struct CameraInfo
+// Everything that changes per frame
+struct FrameInfo
 {
   float4x4 projInv;
   float4x4 viewInv;
+  float4x4 viewProj;      // without jitter
+  float4x4 prevViewProj;  // of the previous frame
+  Light    light;
+  float2   jitter;           // FLAG_TEMPORAL: pixel center - sample position, in pixels, in [-0.5, 0.5]
+  int      accumulated;      // frames already accumulated in the images (0 = restart)
+  uint     seed;             // different for each frame
+  int      maxDepth;         // maximum path length
+  int      samplesPerPixel;  // samples per pixel and per frame
+  float    fireflyClamp;     // maximum luminance of a sample
+  int      flags;            // FLAG_*
+  float2   clipPlanes;       // near, far
+  float2   _pad;
 };
 
-// Simple material: diffuse when ior is 0, otherwise smooth glass (dielectric) tinted by albedo
+// Metals with a lower roughness are perfect mirrors
+#define MIRROR_ROUGHNESS 0.02f
+
+// Material: rough dielectric or metal; smooth glass, tinted by the albedo, when ior is not 0
 struct Material
 {
   float3 albedo;
-  float  ior;  // index of refraction, 0 for a diffuse surface
+  float  roughness;
   float3 emission;
+  float  metallic;
+  float  ior;
+  float  _pad0;
   float  _pad1;
+  float  _pad2;
 };
 
 // From primitive
@@ -81,6 +99,7 @@ struct PrimMeshInfo
 struct InstanceInfo
 {
   float4x4 transform;
+  float4x4 prevTransform;  // of the previous frame, for the motion vectors
   int      materialID;
   int      _pad0;
   int      _pad1;
@@ -92,6 +111,26 @@ struct SceneInfo
   uint64_t materialAddress;
   uint64_t instInfoAddress;
   uint64_t primInfoAddress;
+};
+
+// visualize.slang
+#define VISUALIZE_COLOR 0   // reflectance
+#define VISUALIZE_NORMAL 1  // * 0.5 + 0.5
+#define VISUALIZE_ALPHA 2   // roughness, coverage
+#define VISUALIZE_DEPTH 3
+#define VISUALIZE_MOTION 4
+
+struct VisualizePush
+{
+  int    mode;
+  int    flags;       // FLAG_* of the frame
+  float2 clipPlanes;  // near, far
+  float  scale;       // of the depth and the motion
+};
+
+struct QualityPush
+{
+  float errorScale;  // of the error image
 };
 
 NAMESPACE_SHADERIO_END()
