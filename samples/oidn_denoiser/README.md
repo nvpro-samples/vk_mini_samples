@@ -142,18 +142,19 @@ Keys over the viewport: **N** denoiser on/off, **Space** pause, **C** freeze and
 
 Measured with `--headless --compare --size 1920 1080 --compareFrames 120`, and `--animation 2` (cube always rotating) or `0` (static).
 NVIDIA RTX PRO 4500 Blackwell, driver 621.14, Windows 11. The output is 1920x1080, with 1 sample per pixel and per frame. The
-times are the median GPU times, and the PSNR is the one of the last of 120 frames, with a reference of 16384 samples per pixel.
+times are the median GPU times (of three runs with `--animation 2`), and the PSNR is the one of the last of 120 frames, with a
+reference of 16384 samples per pixel.
 
 | Filter | Input | Path tracer | Denoiser | Memory | PSNR, animated | PSNR, static |
 |--------|-------|------------:|---------:|-------:|---------------:|-------------:|
-| No denoiser | 1920x1080 | 0.77 ms | - | - | 20.22 dB | 30.43 dB |
-| RT, fast | 1920x1080 | 0.79 ms | 3.17 ms | 256.2 MB | 37.71 dB | 46.53 dB |
-| RT, high | 1920x1080 | 0.79 ms | 5.52 ms | 385.6 MB | 38.88 dB | 46.66 dB |
-| Spatial | 1920x1080 | 0.80 ms | 4.66 ms | 182.9 MB | 38.81 dB | 47.34 dB |
-| Temporal | 1920x1080 | 0.80 ms | 4.79 ms | 235.8 MB | 41.42 dB | 42.94 dB |
-| Temporal, 1.5x | 1280x720 | 0.39 ms | 4.71 ms | 227.0 MB | 40.65 dB | 42.12 dB |
-| Temporal, 2x | 960x540 | 0.24 ms | 4.68 ms | 224.0 MB | 39.53 dB | 41.07 dB |
-| Temporal, 3x | 640x360 | 0.14 ms | 4.67 ms | 221.8 MB | 38.03 dB | 39.50 dB |
+| No denoiser | 1920x1080 | 0.79 ms | - | - | 20.22 dB | 30.43 dB |
+| RT, fast | 1920x1080 | 0.80 ms | 3.22 ms | 256.2 MB | 37.71 dB | 46.53 dB |
+| RT, high | 1920x1080 | 0.81 ms | 5.62 ms | 385.6 MB | 38.88 dB | 46.66 dB |
+| Spatial | 1920x1080 | 0.80 ms | 3.36 ms | 183.8 MB | 38.79 dB | 47.34 dB |
+| Temporal | 1920x1080 | 0.81 ms | 3.34 ms | 236.8 MB | 41.42 dB | 42.94 dB |
+| Temporal, 1.5x | 1280x720 | 0.39 ms | 3.17 ms | 228.0 MB | 40.66 dB | 42.12 dB |
+| Temporal, 2x | 960x540 | 0.24 ms | 3.13 ms | 224.9 MB | 39.53 dB | 41.07 dB |
+| Temporal, 3x | 640x360 | 0.14 ms | 3.10 ms | 222.7 MB | 38.02 dB | 39.50 dB |
 
 - **Something moves:** the temporal filter is the best one, also when it renders 2.25 times fewer pixels (1.5x) or 4 times fewer (2x).
 - **Nothing moves:** the RT and the spatial filter get the average of all 120 frames, while the temporal filter always gets a single
